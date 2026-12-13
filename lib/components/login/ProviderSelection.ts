@@ -5,7 +5,7 @@ import { AiohaCtx } from '@aioha/providers/lit'
 import type { Aioha } from '@aioha/aioha'
 import { Providers } from '@aioha/aioha'
 import { MessagesController } from '../../messages-controller.js'
-import { ProviderInfo } from '../ProviderInfo.js'
+import { getProviderInfo } from '../ProviderInfo.js'
 import { CloseIcon, EyeIcon } from '../Icons.js'
 
 type ProviderCb = (provider: Providers) => any
@@ -18,6 +18,7 @@ const ProvidersSeq: Providers[] = [
   Providers.HiveAuth,
   Providers.HiveSigner,
   Providers.Ledger,
+  Providers.GoogleDrive,
   Providers.ViewOnly
 ]
 
@@ -50,13 +51,17 @@ export class ProviderSelection extends LitElement {
   private _getProviderName(provider: Providers): string {
     if (provider === Providers.ViewOnly) return this._messages.t('wallet.provider.viewOnly')
     if (provider === Providers.Custom) return this._messages.t('wallet.provider.other')
-    return ProviderInfo[provider].name
+    return getProviderInfo(provider).name
   }
 
   private _getProviderBadge(provider: Providers): string | undefined {
     if (provider === Providers.Keychain) return this._messages.t('wallet.badge.popular')
     if (provider === Providers.MetaMaskSnap) return this._messages.t('wallet.badge.snap')
-    return ProviderInfo[provider].loginBadge
+    return getProviderInfo(provider).loginBadge
+  }
+
+  private get _providers(): Providers[] {
+    return [...ProvidersSeq, ...this.forceShow.filter((p) => !ProvidersSeq.includes(p))]
   }
 
   private _renderBadge(label?: string) {
@@ -71,11 +76,12 @@ export class ProviderSelection extends LitElement {
   }
 
   private _renderProviderBtnList(provider: Providers, forceShow: boolean) {
-    if (!this._aioha.isProviderEnabled(provider) && !(forceShow && this._aioha.isProviderRegistered(provider))) {
+    const enabled = this._aioha.isProviderEnabled(provider)
+    if (!enabled && !(forceShow && this._aioha.isProviderRegistered(provider))) {
       return html``
     }
 
-    const { icon, iconDark } = ProviderInfo[provider]
+    const { icon, iconDark } = getProviderInfo(provider)
     const name = this._getProviderName(provider)
     const badge = this._getProviderBadge(provider)
     return html`
@@ -87,6 +93,8 @@ export class ProviderSelection extends LitElement {
         >
           ${provider === Providers.ViewOnly
             ? EyeIcon()
+            : !icon
+            ? html``
             : iconDark
             ? html`
                 <svg aria-hidden="true" class="h-5 aspect-square block dark:hidden">
@@ -109,11 +117,12 @@ export class ProviderSelection extends LitElement {
   }
 
   private _renderProviderBtnGrid(provider: Providers, forceShow: boolean) {
-    if (!this._aioha.isProviderEnabled(provider) && !(forceShow && this._aioha.isProviderRegistered(provider))) {
+    const enabled = this._aioha.isProviderEnabled(provider)
+    if (!enabled && !(forceShow && this._aioha.isProviderRegistered(provider))) {
       return html``
     }
 
-    const { icon, iconDark } = ProviderInfo[provider]
+    const { icon, iconDark } = getProviderInfo(provider)
     const name = this._getProviderName(provider)
     return html`
       <button
@@ -123,6 +132,8 @@ export class ProviderSelection extends LitElement {
       >
         ${provider === Providers.ViewOnly
           ? EyeIcon(12)
+          : !icon
+          ? html``
           : iconDark
           ? html`
               <svg aria-hidden="true" class="h-12 aspect-square block dark:hidden">
@@ -148,12 +159,12 @@ export class ProviderSelection extends LitElement {
       ${this.arrangement === 'list'
         ? html`
             <ul class="mt-4 mb-2 space-y-3">
-              ${ProvidersSeq.map((p) => this._renderProviderBtnList(p, this.forceShow.includes(p)))}
+              ${this._providers.map((p) => this._renderProviderBtnList(p, this.forceShow.includes(p)))}
             </ul>
           `
         : html`
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4 mb-2">
-              ${ProvidersSeq.map((p) => this._renderProviderBtnGrid(p, this.forceShow.includes(p)))}
+              ${this._providers.map((p) => this._renderProviderBtnGrid(p, this.forceShow.includes(p)))}
             </div>
           `}
       ${this.helpUrl

@@ -10,7 +10,7 @@ import type { Arrangement } from './login/ProviderSelection.js'
 import type { DiscUserAuth } from './login/AccountDiscovery.js'
 import { ErrorAlert } from './login/ErrorAlert.js'
 import { CloseIcon } from './Icons.js'
-import { ProviderInfo } from './ProviderInfo.js'
+import { getProviderInfo } from './ProviderInfo.js'
 import './login/ProviderSelection.js'
 import './login/UsernameInput.js'
 import './login/AccountDiscovery.js'
@@ -103,16 +103,17 @@ export class LoginModal extends LitElement {
   }
 
   private _handleProviderSelected = async (provider: Providers) => {
+    const info = getProviderInfo(provider)
     if (!this._aioha.isProviderEnabled(provider)) {
-      if (ProviderInfo[provider].url) {
-        window.open(ProviderInfo[provider].url, '_blank', 'noopener,noreferrer')
+      if (info.url) {
+        window.open(info.url, '_blank', 'noopener,noreferrer')
       }
       return
     }
     this._chosenProvider = provider
     if (provider === Providers.HiveSigner) {
       await this._login(provider, '', {})
-    } else if (ProviderInfo[provider].discovery) {
+    } else if (info.discovery) {
       this._error = ''
       this._page = 3
     } else {
@@ -138,7 +139,12 @@ export class LoginModal extends LitElement {
 
   private _handleDiscoveryNext = async (username: string, info: DiscUserAuth[]) => {
     if (this._chosenProvider) {
-      await this._login(this._chosenProvider, username, { ...this.loginOptions, paths: info.map((v) => v.path) })
+      const paths = info.map((v) => v.path).filter((path): path is string => typeof path === 'string')
+      await this._login(
+        this._chosenProvider,
+        username,
+        paths.length > 0 ? { ...this.loginOptions, paths } : this.loginOptions
+      )
     }
   }
 

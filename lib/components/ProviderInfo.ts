@@ -7,17 +7,18 @@ import HiveSignerIcon from '../logos/hivesigner.svg'
 import LedgerIcon from '../logos/ledger-light.svg'
 import LedgerIconDark from '../logos/ledger-dark.svg'
 import MetaMaskIcon from '../logos/metamask.svg'
+import GoogleDriveIcon from '../logos/google-drive.svg'
 
-export const ProviderInfo: {
-  [provider in Providers]: {
-    name: string
-    icon: string
-    iconDark?: string
-    loginBadge?: string
-    url?: string
-    discovery?: boolean
-  }
-} = {
+export interface ProviderMetadata {
+  name: string
+  icon: string
+  iconDark?: string
+  loginBadge?: string
+  url?: string
+  discovery?: boolean
+}
+
+export const ProviderInfo: { [provider in Providers]: ProviderMetadata } = {
   [Providers.Keychain]: {
     name: 'Keychain',
     icon: KeychainIcon,
@@ -59,4 +60,21 @@ export const ProviderInfo: {
     name: 'Other Wallet',
     icon: ''
   }
+}
+
+const CustomProviderInfo: { [provider in string]: ProviderMetadata } = {
+  googledrive: {
+    name: 'Google Drive',
+    icon: GoogleDriveIcon,
+    discovery: true
+  }
+}
+
+/** Returns metadata for a built-in or custom provider. */
+export const getProviderInfo = (provider: Providers | string): ProviderMetadata => {
+  const unk = { name: provider, icon: '' }
+  if (typeof provider === 'string') {
+    return CustomProviderInfo[provider] ?? unk
+  }
+  return ProviderInfo[provider] ?? unk
 }

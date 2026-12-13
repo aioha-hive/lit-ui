@@ -1,6 +1,8 @@
 import { LitElement, html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 import { Aioha } from '@aioha/aioha'
+import { PlaintextKeyProvider } from '@aioha/aioha/build/providers/custom/plaintext.js'
+import { createGoogleDriveTokenProvider, GoogleDriveProvider } from '@aioha/aioha/build/providers/custom/google-drive.js'
 import './homepage.js'
 import '../lib'
 
@@ -13,8 +15,21 @@ export class MyElement extends LitElement {
     return this
   }
 
-  connectedCallback(): void {
+  async connectedCallback(): Promise<void> {
     super.connectedCallback()
+    const gdrive = new GoogleDriveProvider({
+      signer: new PlaintextKeyProvider(),
+      tokenProvider: createGoogleDriveTokenProvider({ clientId: '' }),
+      storageFileName: 'wallet.json',
+      passwordProvider: async (missingWallet) => {
+        const password = prompt(
+          missingWallet ? 'Choose a Google Drive wallet password' : 'Enter your Google Drive wallet password'
+        )
+        if (!password) throw new Error('Google Drive wallet password is required')
+        return { password }
+      }
+    })
+    this.aioha.registerCustomProvider('googledrive', gdrive)
     this.aioha.setup({
       hivesigner: {
         app: 'ipfsuploader.app',
@@ -35,8 +50,8 @@ export class MyElement extends LitElement {
           ${window.location.pathname === '/hivesigner'
             ? html`<hivesigner-cb></hivesigner-cb>`
             : window.location.pathname === '/hivesigner-ocl'
-            ? html`<hivesigner-ocl .onSuccess="${() => (window.location.pathname = '/')}"></hivesigner-ocl>`
-            : html`<home-page></home-page>`}
+              ? html`<hivesigner-ocl .onSuccess="${() => (window.location.pathname = '/')}"></hivesigner-ocl>`
+              : html`<home-page></home-page>`}
         </aioha-provider>
       </div>
     `

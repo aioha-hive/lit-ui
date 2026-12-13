@@ -6,7 +6,7 @@ import type { Aioha, Providers, PersistentLoginProvs } from '@aioha/aioha'
 import { MessagesController } from '../messages-controller.js'
 import { CloseIcon, PlusIcon, EditIcon } from './Icons.js'
 import { RightAngledArrow, RmRowIcon } from './TableUtils.js'
-import { ProviderInfo } from './ProviderInfo.js'
+import { getProviderInfo } from './ProviderInfo.js'
 
 @customElement('switch-user-modal')
 export class SwitchUserModal extends LitElement {
@@ -98,7 +98,7 @@ export class SwitchUserModal extends LitElement {
                       <div class="text-sm font-medium text-gray-900 dark:text-gray-100">${this._user}</div>
                     </td>
                     <td class="px-3 py-4 whitespace-nowrap">
-                      ${this._renderBadge(this._provider ? ProviderInfo[this._provider].name : undefined)}
+                      ${this._renderBadge(this._provider ? getProviderInfo(this._provider).name : undefined)}
                     </td>
                     ${this._editing ? RmRowIcon(12, this._messages.t('user.removeAccount')) : RightAngledArrow(12)}
                   </tr>
@@ -123,7 +123,9 @@ export class SwitchUserModal extends LitElement {
                     <div class="text-sm font-medium text-gray-900 dark:text-gray-100">${u}</div>
                   </td>
                   <td class="px-3 py-4 whitespace-nowrap">
-                    ${this._renderBadge(this._otherUsers[u] ? ProviderInfo[this._otherUsers[u]].name : undefined)}
+                    ${this._renderBadge(
+                      this._otherUsers[u] ? getProviderInfo(this._otherUsers[u] as Providers).name : undefined
+                    )}
                   </td>
                   ${this._editing ? RmRowIcon(12, this._messages.t('user.removeAccount')) : RightAngledArrow(12)}
                 </tr>

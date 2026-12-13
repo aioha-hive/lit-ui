@@ -10,6 +10,11 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    /* Dev app resolves unreleased core features from the local checkout. */
+    "paths": {
+      "@aioha/aioha": ["../aioha/build/index.d.ts"],
+      "@aioha/aioha/build/*": ["../aioha/build/*"]
+    },
     "allowImportingTsExtensions": null,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",

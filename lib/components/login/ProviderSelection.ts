@@ -150,7 +150,7 @@ export class ProviderSelection extends LitElement {
             </ul>
           `
         : html`
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4 mb-2">
+            <div class="aioha-provider-grid grid grid-cols-2 md:grid-cols-3 gap-4 mt-4 mb-2">
               ${ProvidersSeq.map((p) => this._renderProviderBtnGrid(p, this.forceShow.includes(p)))}
             </div>
           `}

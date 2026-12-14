@@ -180,8 +180,6 @@ export class AiohaModal extends LitElement {
   }
 
   render() {
-    const maxWClass = this.arrangement === 'grid' ? 'md:max-w-xl max-w-md' : 'max-w-md'
-
     if (!this.displayed && !this._visible) {
       return html``
     }
@@ -200,7 +198,7 @@ export class AiohaModal extends LitElement {
           @mousedown="${this._onClose}"
           @keydown="${this._handleKeyDown}"
         >
-          <div class="relative w-full p-4 ${maxWClass}">
+          <div class="relative w-full p-4 max-w-md md:has-[.aioha-provider-grid]:max-w-xl">
             <div
               class="aioha-modal-panel relative w-full min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-xl ring-1 ring-black/5 dark:bg-gray-700 dark:ring-white/10 ${closing
                 ? 'is-closing'

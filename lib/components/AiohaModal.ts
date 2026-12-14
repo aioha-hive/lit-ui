@@ -84,6 +84,9 @@ export class AiohaModal extends LitElement {
   private _addingAcc = false
 
   @state()
+  private _viewDirection: 'forward' | 'back' = 'forward'
+
+  @state()
   private _visible = false
 
   private _hideTimer?: ReturnType<typeof setTimeout>
@@ -162,10 +165,12 @@ export class AiohaModal extends LitElement {
     if (newUser !== this._user) {
       this._aioha.switchUser(newUser)
     }
+    this._viewDirection = 'back'
     this._switchingUser = false
   }
 
   private _handleLogin = (result: LoginResult) => {
+    this._viewDirection = 'forward'
     this._addingAcc = false
     this._switchingUser = false
     if (typeof this.onLogin === 'function') {
@@ -184,6 +189,7 @@ export class AiohaModal extends LitElement {
       return html``
     }
     const closing = !this.displayed
+    const viewDirClass = this._viewDirection === 'back' ? 'is-back' : ''
 
     return html`
       <div class="${!this.lightMode ? 'dark' : ''}" dir="${this._resolvedDir()}">
@@ -209,50 +215,61 @@ export class AiohaModal extends LitElement {
                 ? this._switchingUser
                   ? !this._addingAcc
                     ? html`
-                        <switch-user-modal
-                          .onClose="${this._onClose}"
-                          .onSelect="${this._handleSelectUser}"
-                          .onAddAcc="${() => {
-                            this._addingAcc = true
-                          }}"
-                        ></switch-user-modal>
+                        <div class="aioha-view ${viewDirClass}">
+                          <switch-user-modal
+                            .onClose="${this._onClose}"
+                            .onSelect="${this._handleSelectUser}"
+                            .onAddAcc="${() => {
+                              this._viewDirection = 'forward'
+                              this._addingAcc = true
+                            }}"
+                          ></switch-user-modal>
+                        </div>
                       `
                     : html`
-                        <login-modal
-                          loginTitle="${this._messages.t('user.addAccount')}"
-                          .loginHelpUrl="${this.loginHelpUrl}"
-                          .loginOptions="${this.loginOptions}"
-                          .discOptions="${this.discOptions}"
-                          .arrangement="${this.arrangement}"
-                          .forceShowProviders="${this.forceShowProviders}"
-                          .onLogin="${this._handleLogin}"
-                          .onClose="${this._onClose}"
-                          .onCancel="${() => {
-                            this._addingAcc = false
-                          }}"
-                        ></login-modal>
+                        <div class="aioha-view ${viewDirClass}">
+                          <login-modal
+                            loginTitle="${this._messages.t('user.addAccount')}"
+                            .loginHelpUrl="${this.loginHelpUrl}"
+                            .loginOptions="${this.loginOptions}"
+                            .discOptions="${this.discOptions}"
+                            .arrangement="${this.arrangement}"
+                            .forceShowProviders="${this.forceShowProviders}"
+                            .onLogin="${this._handleLogin}"
+                            .onClose="${this._onClose}"
+                            .onCancel="${() => {
+                              this._viewDirection = 'back'
+                              this._addingAcc = false
+                            }}"
+                          ></login-modal>
+                        </div>
                       `
                   : html`
-                      <user-modal
-                        imageServer="${this.imageServer}"
-                        explorerUrl="${this.explorerUrl}"
-                        .onClose="${this._onClose}"
-                        .onSwitchUser="${() => {
-                          this._switchingUser = true
-                        }}"
-                      ></user-modal>
+                      <div class="aioha-view ${viewDirClass}">
+                        <user-modal
+                          imageServer="${this.imageServer}"
+                          explorerUrl="${this.explorerUrl}"
+                          .onClose="${this._onClose}"
+                          .onSwitchUser="${() => {
+                            this._viewDirection = 'forward'
+                            this._switchingUser = true
+                          }}"
+                        ></user-modal>
+                      </div>
                     `
                 : html`
-                    <login-modal
-                      .loginTitle="${this.loginTitle}"
-                      .loginHelpUrl="${this.loginHelpUrl}"
-                      .loginOptions="${this.loginOptions}"
-                      .discOptions="${this.discOptions}"
-                      .arrangement="${this.arrangement}"
-                      .forceShowProviders="${this.forceShowProviders}"
-                      .onLogin="${this._handleLogin}"
-                      .onClose="${this._onClose}"
-                    ></login-modal>
+                    <div class="aioha-view ${viewDirClass}">
+                      <login-modal
+                        .loginTitle="${this.loginTitle}"
+                        .loginHelpUrl="${this.loginHelpUrl}"
+                        .loginOptions="${this.loginOptions}"
+                        .discOptions="${this.discOptions}"
+                        .arrangement="${this.arrangement}"
+                        .forceShowProviders="${this.forceShowProviders}"
+                        .onLogin="${this._handleLogin}"
+                        .onClose="${this._onClose}"
+                      ></login-modal>
+                    </div>
                   `}
             </div>
           </div>

@@ -11,6 +11,11 @@ import './LoginModal.js'
 import './UserModal.js'
 import './SwitchUserModal.js'
 
+const MODAL_EXIT_MS = 100
+
+const modalExitMs = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : MODAL_EXIT_MS
+
 @customElement('aioha-modal')
 export class AiohaModal extends LitElement {
   @property({ type: Boolean })
@@ -78,6 +83,11 @@ export class AiohaModal extends LitElement {
   @state()
   private _addingAcc = false
 
+  @state()
+  private _visible = false
+
+  private _hideTimer?: ReturnType<typeof setTimeout>
+
   connectedCallback() {
     super.connectedCallback()
     this._messages = this.messages ?? defaultMessages
@@ -90,6 +100,14 @@ export class AiohaModal extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback()
     this._unsubscribe?.()
+    this._clearHideTimer()
+  }
+
+  protected willUpdate(changedProperties: Map<string, unknown>) {
+    if (changedProperties.has('displayed') && this.displayed) {
+      this._visible = true
+      this._clearHideTimer()
+    }
   }
 
   updated(changedProperties: Map<string, unknown>) {
@@ -102,6 +120,19 @@ export class AiohaModal extends LitElement {
     if (changedProperties.has('language')) {
       this._messages.setLocale(this.language)
       this.requestUpdate()
+    }
+    if (changedProperties.has('displayed') && !this.displayed && this._visible) {
+      this._hideTimer = setTimeout(() => {
+        this._hideTimer = undefined
+        this._visible = false
+      }, modalExitMs())
+    }
+  }
+
+  private _clearHideTimer() {
+    if (this._hideTimer !== undefined) {
+      clearTimeout(this._hideTimer)
+      this._hideTimer = undefined
     }
   }
 
@@ -151,9 +182,10 @@ export class AiohaModal extends LitElement {
   render() {
     const maxWClass = this.arrangement === 'grid' ? 'md:max-w-xl max-w-md' : 'max-w-md'
 
-    if (!this.displayed) {
+    if (!this.displayed && !this._visible) {
       return html``
     }
+    const closing = !this.displayed
 
     return html`
       <div class="${!this.lightMode ? 'dark' : ''}" dir="${this._resolvedDir()}">
@@ -162,13 +194,17 @@ export class AiohaModal extends LitElement {
           role="dialog"
           aria-modal="true"
           aria-labelledby="aioha-modal-title"
-          class="overflow-y-auto overflow-x-hidden fixed top-0 inset-x-0 z-50 flex justify-center items-center w-full md:inset-0 h-full bg-black/60"
+          class="aioha-modal-overlay overflow-y-auto overflow-x-hidden fixed inset-0 z-50 flex justify-center items-center w-full h-dvh bg-black/50 backdrop-blur-sm ${closing
+            ? 'is-closing'
+            : ''}"
           @mousedown="${this._onClose}"
           @keydown="${this._handleKeyDown}"
         >
-          <div class="relative p-4 ${maxWClass} max-h-full">
+          <div class="relative w-full p-4 ${maxWClass}">
             <div
-              class="relative bg-white rounded-lg shadow-sm dark:bg-gray-700 min-w-sm"
+              class="aioha-modal-panel relative w-full min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-xl ring-1 ring-black/5 dark:bg-gray-700 dark:ring-white/10 ${closing
+                ? 'is-closing'
+                : ''}"
               @mousedown="${this._handleModalMouseDown}"
             >
               ${this._aioha.isLoggedIn() || Object.keys(this._otherUsers).length > 0

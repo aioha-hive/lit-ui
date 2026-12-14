@@ -49,7 +49,7 @@ export class UserModal extends LitElement {
     return html`
       <button
         type="button"
-        class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer"
+        class="absolute top-2.5 end-2.5 text-gray-500 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-10 h-10 ms-auto inline-flex justify-center items-center dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer"
         @click="${this.onClose}"
         aria-label="${this._messages.t('modal.close')}"
       >
@@ -62,7 +62,7 @@ export class UserModal extends LitElement {
             src="${this.imageServer}/u/${this._user}/avatar"
             alt="${this._messages.t('user.avatarAlt', { user: this._user })}"
           />
-          <h3 id="aioha-modal-title" class="text-lg font-semibold my-2 text-gray-900 dark:text-white">${this._user}</h3>
+          <h3 id="aioha-modal-title" class="text-lg font-semibold tracking-tight my-2 text-gray-900 dark:text-white">${this._user}</h3>
         </div>
         <div class="flex flex-col rounded-md shadow-xs mx-auto w-full" role="group">
           <button

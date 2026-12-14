@@ -63,11 +63,31 @@ export class ProviderSelection extends LitElement {
     if (!label) return html``
     return html`
       <span
-        class="inline-flex items-center justify-center px-2 py-0.5 ms-3 text-xs font-medium text-gray-500 bg-gray-200 rounded-sm dark:bg-gray-700 dark:text-gray-400"
+        class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium text-gray-600 bg-gray-200 rounded-md dark:bg-gray-800 dark:text-gray-200"
       >
         ${label}
       </span>
     `
+  }
+
+  private _renderProviderIcon(provider: Providers, size: 'sm' | 'lg') {
+    const { icon, iconDark } = ProviderInfo[provider]
+    if (provider === Providers.ViewOnly) return EyeIcon(size === 'sm' ? 5 : 8)
+    const iconClass = size === 'sm' ? 'h-5 w-5' : 'h-8 w-8'
+    return iconDark
+      ? html`
+          <svg aria-hidden="true" class="${iconClass} block dark:hidden">
+            <image href="${icon}" class="${iconClass}" />
+          </svg>
+          <svg aria-hidden="true" class="${iconClass} hidden dark:block">
+            <image href="${iconDark}" class="${iconClass}" />
+          </svg>
+        `
+      : html`
+          <svg aria-hidden="true" class="${iconClass}">
+            <image href="${icon}" class="${iconClass}" />
+          </svg>
+        `
   }
 
   private _renderProviderBtnList(provider: Providers, forceShow: boolean) {
@@ -75,33 +95,21 @@ export class ProviderSelection extends LitElement {
       return html``
     }
 
-    const { icon, iconDark } = ProviderInfo[provider]
     const name = this._getProviderName(provider)
     const badge = this._getProviderBadge(provider)
     return html`
       <li>
         <button
           type="button"
-          class="flex items-center w-full p-3 text-base font-bold text-gray-900 rounded-lg bg-gray-50 hover:bg-gray-100 group hover:shadow-sm hover:cursor-pointer dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white"
+          class="flex items-center gap-3 w-full p-3 text-sm font-medium text-gray-900 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 hover:shadow-sm hover:cursor-pointer dark:border-gray-500/60 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white"
           @click="${() => this.onSelected?.(provider)}"
         >
-          ${provider === Providers.ViewOnly
-            ? EyeIcon()
-            : iconDark
-            ? html`
-                <svg aria-hidden="true" class="h-5 aspect-square block dark:hidden">
-                  <image href="${icon}" class="h-5" />
-                </svg>
-                <svg aria-hidden="true" class="h-5 aspect-square hidden dark:block">
-                  <image href="${iconDark}" class="h-5" />
-                </svg>
-              `
-            : html`
-                <svg aria-hidden="true" class="h-5 aspect-square">
-                  <image href="${icon}" class="h-5" />
-                </svg>
-              `}
-          <span class="flex-1 ms-3 whitespace-nowrap text-start">${name}</span>
+          <span
+            class="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-gray-200 bg-white dark:border-gray-500/60 dark:bg-gray-700"
+          >
+            ${this._renderProviderIcon(provider, 'sm')}
+          </span>
+          <span class="min-w-0 flex-1 text-start break-words">${name}</span>
           ${this._renderBadge(badge)}
         </button>
       </li>
@@ -113,31 +121,21 @@ export class ProviderSelection extends LitElement {
       return html``
     }
 
-    const { icon, iconDark } = ProviderInfo[provider]
     const name = this._getProviderName(provider)
+    const badge = this._getProviderBadge(provider)
     return html`
       <button
         type="button"
-        class="flex flex-col items-center w-34 p-6 rounded-lg bg-gray-50 hover:bg-gray-100 group hover:shadow-sm hover:cursor-pointer dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-white"
+        class="flex flex-col items-center justify-center gap-3 w-full min-h-32 p-4 text-sm font-medium text-gray-900 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 hover:shadow-sm hover:cursor-pointer dark:border-gray-500/60 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white"
         @click="${() => this.onSelected?.(provider)}"
       >
-        ${provider === Providers.ViewOnly
-          ? EyeIcon(12)
-          : iconDark
-          ? html`
-              <svg aria-hidden="true" class="h-12 aspect-square block dark:hidden">
-                <image href="${icon}" class="h-12" />
-              </svg>
-              <svg aria-hidden="true" class="h-12 aspect-square hidden dark:block">
-                <image href="${iconDark}" class="h-12" />
-              </svg>
-            `
-          : html`
-              <svg aria-hidden="true" class="h-12 aspect-square">
-                <image href="${icon}" class="h-12" />
-              </svg>
-            `}
-        <span class="mt-4 text-base font-bold dark:text-white whitespace-nowrap">${name}</span>
+        <span
+          class="flex h-14 w-14 flex-none items-center justify-center rounded-xl border border-gray-200 bg-white dark:border-gray-500/60 dark:bg-gray-700"
+        >
+          ${this._renderProviderIcon(provider, 'lg')}
+        </span>
+        <span class="text-center text-sm font-medium leading-snug break-words">${name}</span>
+        ${this._renderBadge(badge)}
       </button>
     `
   }

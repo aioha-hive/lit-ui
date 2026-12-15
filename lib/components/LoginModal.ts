@@ -54,7 +54,7 @@ export class LoginModal extends LitElement {
   private _page = 0
 
   @state()
-  private _pageDirection: 'forward' | 'back' = 'forward'
+  private _pageDirection: 'forward' | 'back' | 'none' = 'forward'
 
   @state()
   private _chosenProvider?: Providers
@@ -99,7 +99,7 @@ export class LoginModal extends LitElement {
     if (!loginResult.success) {
       this._error = loginResult.error
       if (provider !== Providers.HiveSigner) {
-        this._pageDirection = 'back'
+        this._pageDirection = 'none'
         this._page = 1
       }
     } else {
@@ -147,6 +147,11 @@ export class LoginModal extends LitElement {
     this._page = 0
   }
 
+  private _viewClass() {
+    if (this._pageDirection === 'none') return ''
+    return `aioha-view${this._pageDirection === 'back' ? ' is-back' : ''}`
+  }
+
   private _handleDiscoveryNext = async (username: string, info: DiscUserAuth[]) => {
     if (this._chosenProvider) {
       await this._login(this._chosenProvider, username, { ...this.loginOptions, paths: info.map((v) => v.path) })
@@ -170,7 +175,7 @@ export class LoginModal extends LitElement {
         ${this._error ? ErrorAlert(this._error) : ''}
         ${this._page === 0
           ? html`
-              <div class="aioha-view ${this._pageDirection === 'back' ? 'is-back' : ''}">
+              <div class="${this._viewClass()}">
                 <provider-selection
                   helpUrl="${this.loginHelpUrl || ''}"
                   .forceShow="${this.forceShowProviders}"
@@ -183,7 +188,7 @@ export class LoginModal extends LitElement {
           : ''}
         ${this._page === 1
           ? html`
-              <div class="aioha-view ${this._pageDirection === 'back' ? 'is-back' : ''}">
+              <div class="${this._viewClass()}">
                 <username-input
                   .onPrevious="${this._handleUsernamePrevious}"
                   .onNext="${this._handleUsernameNext}"
@@ -193,14 +198,14 @@ export class LoginModal extends LitElement {
           : ''}
         ${this._page === 2 && this._hiveAuthPl
           ? html`
-              <div class="aioha-view ${this._pageDirection === 'back' ? 'is-back' : ''}">
+              <div class="${this._viewClass()}">
                 <hive-auth-qr payload="${this._hiveAuthPl.payload}" .cancel="${this._hiveAuthPl.cancel}"></hive-auth-qr>
               </div>
             `
           : ''}
         ${this._page === 3 && this._chosenProvider
           ? html`
-              <div class="aioha-view ${this._pageDirection === 'back' ? 'is-back' : ''}">
+              <div class="${this._viewClass()}">
                 <account-discovery
                   .provider="${this._chosenProvider}"
                   .options="${this.discOptions}"

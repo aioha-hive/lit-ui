@@ -104,6 +104,7 @@ export class Homepage extends LitElement {
 |-|-|-|
 |`displayed`|Boolean of whether the modal is displayed.|*false*|
 |`lightMode`|Display the modal in light mode.|*false*|
+|`colorScheme`|Named color scheme for the modal (e.g. `red`, `green`, `blue`). See [Color scheme](#color-scheme).|*undefined*|
 |`loginTitle`|Login title to be displayed.|Connect Wallet|
 |`loginHelpUrl`|Help URL to be linked under provider selection view, if any.|*undefined*|
 |`loginOptions`|Aioha login options. See available configuration [here](https://aioha.dev/docs/core/usage#login).||
@@ -116,6 +117,31 @@ export class Homepage extends LitElement {
 |`forceShowProviders`|List of `Providers` to force show as login option, which must be registered already. Clicking on unavailable providers displayed will open the URL of the provider landing page.|*[]*|
 
 ℹ️ Note: `hiveauth.cbWait` in `loginOptions` will be overriden as `AiohaModal` will handle the presentation of HiveAuth QR codes.
+
+## Color scheme
+
+Set `colorScheme` to recolor the modal with a named color preset. The preset changes the neutral palette used for the panel, surfaces, borders and text while keeping the existing light and dark mode behavior.
+
+```ts
+html`
+  <aioha-modal
+    ?displayed="${this.displayed}"
+    colorScheme="red"
+    .loginOptions="${{ msg: 'Login', keyType: KeyTypes.Posting }}"
+  ></aioha-modal>
+`
+```
+
+When using `initModal()`, pass the same value as the `colorScheme` option:
+
+```ts
+initModal(aioha, element, {
+  loginOptions: { msg: 'Login', keyType: KeyTypes.Posting },
+  colorScheme: 'red'
+})
+```
+
+Accepted values: `default`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink` and `rose`.
 
 When `displayed` is specified to a reactive state, use the `onClose` method to set that reactive state to `false` to properly close the modal.
 

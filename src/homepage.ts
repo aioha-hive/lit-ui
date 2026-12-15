@@ -7,6 +7,7 @@ import { customElement, state } from 'lit/decorators.js'
 import { styles } from '../lib/styles.js'
 import { defaultMessages } from '../lib/i18n.js'
 import type { Arrangement } from '../lib/components/login/ProviderSelection.js'
+import { COLOR_SCHEMES, type ColorScheme } from '../lib/color-scheme.js'
 import '../lib'
 
 const LOCALES: { code: string; label: string }[] = [
@@ -76,6 +77,9 @@ export class Homepage extends LitElement {
   @state()
   private _arrangement: Arrangement = 'grid'
 
+  @state()
+  private _colorScheme: ColorScheme = 'default'
+
   private _handleLanguageChange = async (e: Event) => {
     const code = (e.target as HTMLSelectElement).value
     await loadLocaleCatalog(code)
@@ -88,6 +92,10 @@ export class Homepage extends LitElement {
 
   private _handleArrangementChange = (e: Event) => {
     this._arrangement = (e.target as HTMLSelectElement).value as Arrangement
+  }
+
+  private _handleColorSchemeChange = (e: Event) => {
+    this._colorScheme = (e.target as HTMLSelectElement).value as ColorScheme
   }
 
   render() {
@@ -138,11 +146,24 @@ export class Homepage extends LitElement {
               <option value="list" ?selected="${this._arrangement === 'list'}">list</option>
             </select>
           </label>
+          <label class="text-sm text-gray-700 dark:text-gray-200 inline-flex items-center gap-2">
+            <span>Color scheme</span>
+            <select
+              class="text-sm rounded-lg border border-gray-300 bg-white text-gray-900 px-2 py-1.5 dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:outline-hidden"
+              .value="${this._colorScheme}"
+              @change="${this._handleColorSchemeChange}"
+            >
+              ${COLOR_SCHEMES.map(
+                (scheme) => html`<option value="${scheme}" ?selected="${this._colorScheme === scheme}">${scheme}</option>`
+              )}
+            </select>
+          </label>
         </div>
         <aioha-modal
           ?displayed="${this._aiohaModalDisplayed}"
           language="${this._language}"
           direction="${this._direction}"
+          .colorScheme=${this._colorScheme}
           .loginOptions="${{ msg: 'Hello World', keyType: KeyTypes.Posting }}"
           arrangement="${this._arrangement}"
           .onClose="${() => {

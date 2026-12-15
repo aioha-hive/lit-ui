@@ -7,6 +7,7 @@ import type { DiscoverOptions, LoginOptions, LoginResult } from '@aioha/aioha/bu
 import { styles } from '../styles.js'
 import { defaultMessages, MessagesCtx, type Messages } from '../i18n.js'
 import type { Arrangement } from './login/ProviderSelection.js'
+import { colorSchemeClass, type ColorScheme } from '../color-scheme.js'
 import './LoginModal.js'
 import './UserModal.js'
 import './SwitchUserModal.js'
@@ -23,6 +24,9 @@ export class AiohaModal extends LitElement {
 
   @property({ type: Boolean })
   lightMode = false
+
+  @property({ type: String })
+  colorScheme?: ColorScheme
 
   @property({ type: String })
   loginTitle?: string
@@ -190,9 +194,14 @@ export class AiohaModal extends LitElement {
     }
     const closing = !this.displayed
     const viewDirClass = this._viewDirection === 'back' ? 'is-back' : ''
+    const schemeClass = colorSchemeClass(this.colorScheme)
 
     return html`
-      <div class="${!this.lightMode ? 'dark' : ''}" dir="${this._resolvedDir()}">
+      <div
+        class="${!this.lightMode ? 'dark' : ''}${schemeClass ? ` ${schemeClass}` : ''}"
+        dir="${this._resolvedDir()}"
+        data-color-scheme="${this.colorScheme ?? 'default'}"
+      >
         <div
           id="aioha-modal"
           role="dialog"
@@ -291,6 +300,7 @@ declare global {
 interface InitAiohaModalOptions {
   displayed?: boolean
   lightMode?: boolean
+  colorScheme?: ColorScheme
   loginTitle?: string
   loginHelpUrl?: string
   loginOptions: LoginOptions
@@ -312,6 +322,7 @@ export const initModal = (
   {
     displayed = false,
     lightMode = false,
+    colorScheme,
     loginTitle,
     loginHelpUrl,
     loginOptions,
@@ -334,6 +345,7 @@ export const initModal = (
   const modal = document.createElement('aioha-modal')
   modal.displayed = displayed
   modal.lightMode = lightMode
+  modal.colorScheme = colorScheme
   if (loginTitle !== undefined) modal.loginTitle = loginTitle
   modal.loginHelpUrl = loginHelpUrl
   modal.loginOptions = loginOptions
